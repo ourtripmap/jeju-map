@@ -1,0 +1,9 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyAlIXUowmNAhl0T5VuD2Wk6UYYKoLgBPfU",
+  authDomain: "ourtripmap-e2a11.firebaseapp.com",
+  databaseURL: "https://ourtripmap-e2a11-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ourtripmap-e2a11",
+  storageBucket: "ourtripmap-e2a11.firebasestorage.app",
+  messagingSenderId: "1081000736489",
+  appId: "1:1081000736489:web:709f6cd0c7e8569aa52278"
+};
