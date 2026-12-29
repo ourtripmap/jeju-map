@@ -309,7 +309,7 @@ addEventListener('load',()=>setTimeout(loadDB,300));
 const V={many:()=>manyView(),land:()=>landView(),wait:()=>waitView(),crew:crewView,join:joinView,map:mapView,add:addView,memo:memoView,share:shareView};
 /* 카드를 넘기면 지도 핀도 따라 바뀐다 */
 let mute=0,raf=0,cst,lastY=0;
-function toCard(sm){const c=document.getElementById('cs'),e=c?.querySelector(`[data-id="${S.sel}"]`);if(!e)return;mute=Date.now()+(sm?900:120);c.scrollTo({left:c.scrollLeft+e.getBoundingClientRect().left-c.getBoundingClientRect().left-16,behavior:sm&&!still()?'smooth':'auto'})}
+function toCard(sm){const c=document.getElementById('cs'),e=c?.querySelector(`[data-id="${S.sel}"]`);if(!e)return;mute=Date.now()+(sm?300:120);const dx=e.getBoundingClientRect().left-c.getBoundingClientRect().left-16;c.scrollTo({left:c.scrollLeft+dx,behavior:'auto'});if(sm&&!still()&&Math.abs(dx)>4)for(const k of c.children){k.getAnimations().forEach(x=>x.cancel());k.animate([{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:EASE})}}
 app.addEventListener('scroll',e=>{if(e.target.id!=='cs')return;const c=e.target;clearTimeout(cst);cst=setTimeout(()=>{mute=0;save()},140);if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(Date.now()<mute||!c.isConnected)return;const l=c.getBoundingClientRect().left+16,n=[...c.children].sort((a,b)=>Math.abs(a.getBoundingClientRect().left-l)-Math.abs(b.getBoundingClientRect().left-l))[0];if(n?.dataset.id&&n.dataset.id!==S.sel){S.sel=n.dataset.id;paint()}})},true);
 app.addEventListener('pointerdown',e=>{if(e.target.closest('#cs'))mute=0});
 function draw(top){document.documentElement.classList.toggle('big',!!S.big);const o=snap();app.innerHTML=(V[S.view]||V.map)();flip(o);toCard();if(top)scrollTo(0,top===true?0:top);dirty=false;save();if(LIVE){track();photos()}}
@@ -463,7 +463,7 @@ async function enter(){const mem=F.ref(`members/${room}/${F.me}`),slow=setTimeou
   e=>{ls.set('ourmap-'+room,null);ls.set('ourmap-q-'+room,[]);land1('이 지도에서 나왔어요','다시 들어오려면 새 초대 링크를 받아주세요.')})}
 
 /* 새 버전이 올라오면 글을 쓰는 중이 아닐 때 스스로 새로 연다 */
-const VER='0960826e';let verAt=0;
+const VER='165fb660';let verAt=0;
 async function fresh1(){if(Date.now()-verAt<60000||!navigator.onLine)return;verAt=Date.now();try{const r=await fetch('version.txt',{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^[a-f0-9]{8}$/.test(v)||v===VER||sessionStorage.getItem('ourmap-ver')===v)return;await fetch(location.pathname,{cache:'reload'});const e=document.activeElement;if(!/^(map|crew|land)$/.test(S.view)||!ov.hidden||e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)||Q.length||trash.size){verAt=0;return}sessionStorage.setItem('ourmap-ver',v);store();location.reload()}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh1()});setInterval(()=>{if(!document.hidden)fresh1()},120000);setTimeout(fresh1,2500);
 async function boot(){document.addEventListener('gesturestart',()=>{});S=blank();const h=new URLSearchParams(location.hash.slice(1)),[rid,key]=(h.get('r')||'').split('.');copyId=okId(h.get('c')||'')?h.get('c'):'';room=rid&&okId(rid)?rid:copyId?'':ls.get('ourmap-last')||'';
