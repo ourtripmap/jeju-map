@@ -451,6 +451,10 @@ async function enter(){const mem=F.ref(`members/${room}/${F.me}`),slow=setTimeou
   apply();if(S.view==='wait'){S.view=S.joined?'map':'join';draw(true)}else if(JSON.stringify([S.people,S.places,S.size,S.copies,S.owner])!==b)refresh();news(old);store()},
   e=>{ls.set('ourmap-'+room,null);ls.set('ourmap-q-'+room,[]);land1('이 지도에서 나왔어요','다시 들어오려면 새 초대 링크를 받아주세요.')})}
 
+/* 새 버전이 올라오면 글을 쓰는 중이 아닐 때 스스로 새로 연다 */
+const VER='dff00b42';let verAt=0;
+async function fresh1(){if(Date.now()-verAt<60000||!navigator.onLine)return;verAt=Date.now();try{const r=await fetch('version.txt',{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^[a-f0-9]{8}$/.test(v)||v===VER||sessionStorage.getItem('ourmap-ver')===v)return;await fetch(location.pathname,{cache:'reload'});const e=document.activeElement;if(!/^(map|crew|land)$/.test(S.view)||!ov.hidden||e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)||Q.length||trash.size){verAt=0;return}sessionStorage.setItem('ourmap-ver',v);store();location.reload()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh1()});setInterval(()=>{if(!document.hidden)fresh1()},120000);setTimeout(fresh1,2500);
 async function boot(){document.addEventListener('gesturestart',()=>{});S=blank();const h=new URLSearchParams(location.hash.slice(1)),[rid,key]=(h.get('r')||'').split('.');copyId=okId(h.get('c')||'')?h.get('c'):'';room=rid&&okId(rid)?rid:copyId?'':ls.get('ourmap-last')||'';
  const old=room&&ls.get('ourmap-'+room);L={key:key||old?.L?.key||'',pid:old?.L?.pid||'',own:old?.L?.own||false};if(old){R=old.R;Object.assign(S,{big:old.ui.big,cat:old.ui.cat||'top',tab:old.ui.tab||'map',joined:!!(old.ui.joined&&L.pid)});if(old.ui.me)S.me=old.ui.me}
  Q=room&&ls.get('ourmap-q-'+room)||[];if(room&&L.key)try{history.replaceState(null,'',inviteURL())}catch{}
